@@ -39,7 +39,7 @@ import {
   venueEndPoint,
 } from "@/lib/api-endpoints"
 import { getValidToken } from "@/lib/token-utils"
-import { handleApiResponse, getApiErrorMessage, normalizeSearchText } from "@/lib/utils"
+import { handleApiResponse, getApiErrorMessage, normalizeSearchText, formatEventDate, formatEventTime } from "@/lib/utils"
 import { BookingsTable, type BookingColumnKey } from "@/components/bookings-table"
 import { SearchableSelect } from "@/components/searchable-select"
 
@@ -1409,43 +1409,28 @@ export default function BookingsPage({ params }: BookingsPageProps) {
     }).format(amount)
   }
 
+  // Booking and ticket dates are shown exactly as the API sends them (no shift into IST);
+  // see parseEventDateTime in lib/utils.
   // Format date only (without time) - DD-MMM-YYYY
   const formatDate = (date: Date | string | number | null | undefined) => {
     if (!date || date === '' || date === 'Invalid Date') return "N/A"
-    
-    const dateObj = parseDate(date)
-    if (!dateObj) return "N/A"
-    
+
     try {
-      return dateObj.toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      })
+      return formatEventDate(date, { day: "2-digit", month: "short", year: "numeric" }, "en-GB")
     } catch (error) {
       console.warn('Error formatting date:', date, error)
       return "N/A"
     }
   }
-  
+
   // Format date and time - DD-MMM-YYYY HH:MM AM/PM
   const formatDateTime = (date: Date | string | number | null | undefined) => {
     if (!date || date === '' || date === 'Invalid Date') return "N/A"
-    
-    const dateObj = parseDate(date)
-    if (!dateObj) return "N/A"
-    
+
     try {
-      const dateStr = dateObj.toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      })
-      const timeStr = dateObj.toLocaleTimeString("en-US", {
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-      })
+      const dateStr = formatEventDate(date, { day: "2-digit", month: "short", year: "numeric" }, "en-GB")
+      if (dateStr === "N/A") return "N/A"
+      const timeStr = formatEventTime(date, { hour: "2-digit", minute: "2-digit", hour12: true }, "en-US")
       return `${dateStr} ${timeStr}`
     } catch (error) {
       console.warn('Error formatting datetime:', date, error)

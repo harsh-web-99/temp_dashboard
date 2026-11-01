@@ -329,7 +329,12 @@ export default function EventBookingPage({ params }: EventBookingPageProps) {
     })
   }
 
-  const formatDateTime = (date: string | number | Date) => {
+  // A summary row's TicketDate is its show's EventStartDateTime, a wall-clock value tagged
+  // +00:00, so it is shown as the API sends it instead of being shifted into IST.
+  const formatSummaryTicketDate = (date: string | number | Date) =>
+    formatEventDate(date, { day: "numeric", month: "long", year: "numeric" }, "en-GB")
+
+  const formatDateTime =(date: string | number | Date) => {
     const parsed = parseDate(date)
     if (!parsed) return "N/A"
 
@@ -1044,7 +1049,7 @@ export default function EventBookingPage({ params }: EventBookingPageProps) {
               booking.ticketName,
               booking.quantity,
               booking.ticketPrice,
-              formatDate(booking.ticketDate),
+              formatSummaryTicketDate(booking.ticketDate),
               booking.totalAmount,
             ]
           : [
@@ -1123,7 +1128,7 @@ export default function EventBookingPage({ params }: EventBookingPageProps) {
                       <TableCell className="font-semibold uppercase text-slate-950">{booking.ticketName || "N/A"}</TableCell>
                       <TableCell>{booking.quantity}</TableCell>
                       <TableCell>{booking.ticketPrice}</TableCell>
-                      <TableCell>{formatDate(booking.ticketDate)}</TableCell>
+                      <TableCell>{formatSummaryTicketDate(booking.ticketDate)}</TableCell>
                       <TableCell>{booking.totalAmount}</TableCell>
                     </TableRow>
                     )
