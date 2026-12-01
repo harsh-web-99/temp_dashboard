@@ -246,8 +246,14 @@ const getEventValidationSchema = (eventSelectionFlag: number, userRole?: string,
   bookingphonenumber: Yup.string()
     .matches(/^[0-9]{10}$/, { message: "Phone number must be 10 digits", excludeEmptyString: true }),
 
+  // Free events (EventType 3) are booked over WhatsApp on the website, so the number is required
   whatsappnumber: Yup.string()
-    .matches(/^[0-9]{10}$/, { message: "Phone number must be 10 digits", excludeEmptyString: true }),
+    .matches(/^[0-9]{10}$/, { message: "Phone number must be 10 digits", excludeEmptyString: true })
+    .when("eventType", {
+      is: "3",
+      then: (schema) => schema.required("WhatsApp number is required for Free events"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
 
 
   organizers: userRole === "organizer" || editMode
@@ -2463,7 +2469,7 @@ export default function CreateEvent({
                 {values.eventType === "3" && (
                   <Card>
                     <CardHeader>
-                      <CardTitle>WhatsApp Number</CardTitle>
+                      <CardTitle>WhatsApp Number <span className="text-red-500">*</span></CardTitle>
                     </CardHeader>
                     <CardContent>
                       <Field
