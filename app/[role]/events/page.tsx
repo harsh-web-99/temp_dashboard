@@ -474,7 +474,7 @@ export default function EventsPage({ params }: EventsPageProps) {
         eventName: event.EventName || event.eventName || event.Name || event.name || event.title || "Untitled Event",
         eventDescription: event.EventDescription || event.eventDescription || event.Description || event.description || "No description available",
         // EventType is the booking mode (Booking=1, Registration=2, WhatsApp/free=3), not the day count
-        eventType: Number(event.EventType) === 2 ? "Registration" : Number(event.EventType) === 3 ? "Free" : "Booking",
+        eventType: Number(event.EventType) === 2 ? "Registration" : Number(event.EventType) === 3 ? "WhatsApp" : "Booking",
         
         // Dates from arrangedEventDateTime array
         eventStartDate: event.arrangedEventDateTime?.[0]?.EventStartDateTime || event.eventStartDate || event.EventStartDate,
