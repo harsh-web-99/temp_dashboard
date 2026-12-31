@@ -1748,7 +1748,8 @@ export default function TicketsPage() {
       let payload: any
       
       if (isNormal) {
-        // Format payload for normal tickets - editable fields are Name, Price, Description, Visibility, and Quantity.
+        // Format payload for normal tickets - editable fields are Name, Description, Visibility, and Quantity.
+        // Price is fixed once a ticket is created (the API refuses a different price), so it is not sent.
         const normalTicket = selectedTicket as ExtendedNormalTicket
 
         const currentVisibility = ((editFormData as any).Visibility || editFormData.VisibilityLevel || editFormData.EventTicketVisibility || "1").toString()
@@ -1757,8 +1758,6 @@ export default function TicketsPage() {
           Event_id: eventId,
           eventTicket_id: normalTicket._id,
           Name: String(editFormData.Name ?? "").trim(),
-          // 0 is a valid (free) price and must be sent as 0
-          Price: Number(editFormData.Price),
           Quantity: parseInt(editFormData.MaxQuantity || editFormData.Quantity || normalTicket.Quantity),
           EventTicketVisibility: currentVisibility,
           ...(editFormData.Description && editFormData.Description.trim()
@@ -1796,7 +1795,7 @@ export default function TicketsPage() {
         }
 
         // Description is optional, but when provided the backend requires 3-10000 characters
-        const editError = editFormErrors.Name || editFormErrors.Price || editFormErrors.Description || editFormErrors.Quantity
+        const editError = editFormErrors.Name || editFormErrors.Description || editFormErrors.Quantity
         if (editError) {
           toast({
             title: "Validation Error",
@@ -3313,19 +3312,20 @@ export default function TicketsPage() {
                     })()}
                   </div>
 
-                  {/* Editable Price and Quantity */}
+                  {/* Price (read-only) and editable Quantity */}
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="editTicketPrice">Price (₹)</Label>
                       <Input
                         id="editTicketPrice"
                         type="number"
-                        min="0"
                         value={editFormData.Price ?? ""}
-                        onChange={(e) => setEditFormData((prev: any) => ({ ...prev, Price: e.target.value }))}
-                        className="border-primary"
+                        readOnly
+                        disabled
+                        title="The price cannot be changed after the ticket is created"
+                        className="cursor-not-allowed bg-muted"
                       />
-                      {editFormErrors.Price && <p className="text-xs text-destructive">{editFormErrors.Price}</p>}
+                      <p className="text-xs text-muted-foreground">Fixed after the ticket is created.</p>
                     </div>
 
                     <div className="space-y-2">
@@ -3342,7 +3342,7 @@ export default function TicketsPage() {
                     </div>
                   </div>
                   <div className="text-sm text-muted-foreground">
-                    * Description, Visibility, and Total Quantity can be edited. Price cannot be edited.
+                    * Description, Visibility, and Total Quantity can be edited. The price cannot be changed after a ticket is created; to sell at a different price, create a new ticket.
                   </div>
                 </>
               ) : (
